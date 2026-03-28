@@ -139,8 +139,16 @@ export default function App() {
       await updateDoc(doc(db, 'chats', chatId), {
         updatedAt: new Date().toISOString()
       });
-    } catch (error) {
+    } catch (error: any) {
       console.error("AI Error:", error);
+      const errorMessage = error.message || "An error occurred while communicating with the AI. Please try again later.";
+      
+      await addDoc(collection(db, 'chats', chatId, 'messages'), {
+        chatId,
+        role: 'assistant',
+        content: `**Error:** ${errorMessage}`,
+        timestamp: new Date().toISOString()
+      });
     } finally {
       setAiLoading(false);
     }

@@ -1,7 +1,7 @@
 import { GoogleGenAI, ThinkingLevel } from "@google/genai";
 import { AIMode } from "../types";
 
-const ai = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY! });
+let ai: GoogleGenAI | null = null;
 
 const SYSTEM_PROMPTS: Record<AIMode, string> = {
   general: "You are SAI-X, a highly intelligent general-purpose AI assistant. Provide helpful, accurate, and concise responses.",
@@ -11,6 +11,15 @@ const SYSTEM_PROMPTS: Record<AIMode, string> = {
 };
 
 export async function generateAIResponse(mode: AIMode, prompt: string, history: { role: 'user' | 'assistant', content: string }[] = []) {
+  const apiKey = process.env.GEMINI_API_KEY;
+  if (!apiKey) {
+    throw new Error("API Key is missing. Please configure GEMINI_API_KEY in your Vercel environment variables.");
+  }
+
+  if (!ai) {
+    ai = new GoogleGenAI({ apiKey });
+  }
+
   const contents = [
     ...history.map(h => ({
       role: h.role === 'user' ? 'user' : 'model',
