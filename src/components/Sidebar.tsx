@@ -11,11 +11,12 @@ import {
   LogOut,
   ChevronRight
 } from 'lucide-react';
+import { User } from 'firebase/auth';
 import { AIMode } from '../types.ts';
 import { cn } from '../lib/utils.ts';
 
 interface SidebarProps {
-  user: { uid: string; email: string; displayName: string; photoURL: string } | null;
+  user: User | null;
   onLogout: () => void;
   currentMode: AIMode;
   onModeChange: (mode: AIMode) => void;

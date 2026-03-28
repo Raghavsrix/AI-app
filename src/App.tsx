@@ -12,7 +12,7 @@ import { generateAIResponse } from './services/aiService.ts';
 import { Menu, Zap } from 'lucide-react';
 
 export default function App() {
-  const [user, setUser] = useState<{ uid: string; email: string; displayName: string; photoURL: string } | null>(null);
+  const [user, setUser] = useState<User | null>(null);
   const [loading, setLoading] = useState(true);
   const [currentMode, setCurrentMode] = useState<AIMode>('general');
   const [chats, setChats] = useState<ChatSession[]>([]);
@@ -23,27 +23,15 @@ export default function App() {
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
 
   useEffect(() => {
-    const savedUser = localStorage.getItem('saix_user');
-    if (savedUser) {
-      setUser(JSON.parse(savedUser));
-    }
-    setLoading(false);
+    const unsubscribe = onAuthStateChanged(auth, (u) => {
+      setUser(u);
+      setLoading(false);
+    });
+    return () => unsubscribe();
   }, []);
 
-  const handleLogin = (email: string) => {
-    const mockUser = {
-      uid: email.replace(/[^a-zA-Z0-9]/g, '_'),
-      email: email,
-      displayName: email.split('@')[0],
-      photoURL: `https://ui-avatars.com/api/?name=${email}`
-    };
-    setUser(mockUser);
-    localStorage.setItem('saix_user', JSON.stringify(mockUser));
-  };
-
   const handleLogout = () => {
-    setUser(null);
-    localStorage.removeItem('saix_user');
+    auth.signOut();
     setCurrentChatId(null);
   };
 
@@ -167,7 +155,7 @@ export default function App() {
   }
 
   if (!user) {
-    return <Login onLogin={handleLogin} />;
+    return <Login />;
   }
 
   return (
