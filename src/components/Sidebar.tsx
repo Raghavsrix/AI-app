@@ -15,6 +15,8 @@ import { AIMode } from '../types.ts';
 import { cn } from '../lib/utils.ts';
 
 interface SidebarProps {
+  user: { uid: string; email: string; displayName: string; photoURL: string } | null;
+  onLogout: () => void;
   currentMode: AIMode;
   onModeChange: (mode: AIMode) => void;
   onNewChat: () => void;
@@ -22,19 +24,23 @@ interface SidebarProps {
   currentChatId: string | null;
   onSelectChat: (id: string) => void;
   onUtilityClick: (type: 'pdf-to-word' | 'word-to-pdf') => void;
+  isOpen?: boolean;
+  onClose?: () => void;
 }
 
 export default function Sidebar({ 
+  user,
+  onLogout,
   currentMode, 
   onModeChange, 
   onNewChat, 
   chats, 
   currentChatId, 
   onSelectChat,
-  onUtilityClick
+  onUtilityClick,
+  isOpen,
+  onClose
 }: SidebarProps) {
-  const user = auth.currentUser;
-
   const modes = [
     { id: 'general', label: 'AI Assistant', icon: MessageSquare, color: 'text-blue-400' },
     { id: 'promptforge', label: 'PromptForge', icon: Zap, color: 'text-orange-400' },
@@ -43,14 +49,34 @@ export default function Sidebar({
   ];
 
   return (
-    <div className="w-64 h-full bg-[#0A0A0A] border-r border-white/5 flex flex-col font-sans">
-      <div className="p-4">
-        <div className="flex items-center gap-2 mb-8 px-2">
-          <div className="w-8 h-8 bg-white rounded-lg flex items-center justify-center">
-            <Zap className="w-5 h-5 text-black fill-black" />
+    <>
+      {/* Mobile Overlay */}
+      {isOpen && (
+        <div 
+          className="fixed inset-0 bg-black/60 backdrop-blur-sm z-40 lg:hidden" 
+          onClick={onClose}
+        />
+      )}
+
+      <div className={cn(
+        "fixed inset-y-0 left-0 z-50 w-72 bg-[#0A0A0A] border-r border-white/5 flex flex-col font-sans transition-transform duration-300 lg:relative lg:translate-x-0 lg:w-64",
+        isOpen ? "translate-x-0" : "-translate-x-full"
+      )}>
+        <div className="p-4 flex-1 flex flex-col overflow-hidden">
+          <div className="flex items-center justify-between mb-8 px-2">
+            <div className="flex items-center gap-2">
+              <div className="w-8 h-8 bg-white rounded-lg flex items-center justify-center">
+                <Zap className="w-5 h-5 text-black fill-black" />
+              </div>
+              <span className="font-bold text-white tracking-tight text-lg">SAI-X</span>
+            </div>
+            <button 
+              onClick={onClose}
+              className="p-2 text-white/40 hover:text-white lg:hidden"
+            >
+              <ChevronRight className="w-5 h-5 rotate-180" />
+            </button>
           </div>
-          <span className="font-bold text-white tracking-tight text-lg">SAI-X</span>
-        </div>
 
         <button
           onClick={onNewChat}
@@ -142,7 +168,7 @@ export default function Sidebar({
             <Settings className="w-4 h-4" />
           </button>
           <button 
-            onClick={() => auth.signOut()}
+            onClick={onLogout}
             className="flex items-center justify-center p-2 rounded-lg bg-white/5 hover:bg-red-500/10 text-white/60 hover:text-red-400 transition-colors"
           >
             <LogOut className="w-4 h-4" />
@@ -150,5 +176,6 @@ export default function Sidebar({
         </div>
       </div>
     </div>
+    </>
   );
 }

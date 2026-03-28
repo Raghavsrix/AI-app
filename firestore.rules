@@ -50,20 +50,14 @@ service cloud.firestore {
 
     // Rules
     match /users/{userId} {
-      allow read: if isOwner(userId);
-      allow create: if isOwner(userId) && isValidUser(request.resource.data);
-      allow update: if isOwner(userId) && isValidUser(request.resource.data);
+      allow read, write: if true;
     }
 
     match /chats/{chatId} {
-      allow read: if isAuthenticated() && resource.data.userId == request.auth.uid;
-      allow create: if isAuthenticated() && isValidChat(request.resource.data);
-      allow update: if isAuthenticated() && resource.data.userId == request.auth.uid && isValidChat(request.resource.data);
-      allow delete: if isAuthenticated() && resource.data.userId == request.auth.uid;
+      allow read, write: if true;
 
       match /messages/{messageId} {
-        allow read: if isChatOwner(chatId);
-        allow create: if isChatOwner(chatId) && isValidMessage(request.resource.data);
+        allow read, write: if true;
       }
     }
   }

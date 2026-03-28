@@ -9,9 +9,10 @@ import { AIMode, ChatSession, Message } from './types.ts';
 import { collection, query, where, orderBy, onSnapshot, addDoc, serverTimestamp, doc, updateDoc } from 'firebase/firestore';
 import { db } from './firebase.ts';
 import { generateAIResponse } from './services/aiService.ts';
+import { Menu, Zap } from 'lucide-react';
 
 export default function App() {
-  const [user, setUser] = useState<User | null>(null);
+  const [user, setUser] = useState<{ uid: string; email: string; displayName: string; photoURL: string } | null>(null);
   const [loading, setLoading] = useState(true);
   const [currentMode, setCurrentMode] = useState<AIMode>('general');
   const [chats, setChats] = useState<ChatSession[]>([]);
@@ -19,14 +20,32 @@ export default function App() {
   const [messages, setMessages] = useState<Message[]>([]);
   const [aiLoading, setAiLoading] = useState(false);
   const [utilityType, setUtilityType] = useState<'pdf-to-word' | 'word-to-pdf' | null>(null);
+  const [isSidebarOpen, setIsSidebarOpen] = useState(false);
 
   useEffect(() => {
-    const unsubscribe = onAuthStateChanged(auth, (u) => {
-      setUser(u);
-      setLoading(false);
-    });
-    return () => unsubscribe();
+    const savedUser = localStorage.getItem('saix_user');
+    if (savedUser) {
+      setUser(JSON.parse(savedUser));
+    }
+    setLoading(false);
   }, []);
+
+  const handleLogin = (email: string) => {
+    const mockUser = {
+      uid: email.replace(/[^a-zA-Z0-9]/g, '_'),
+      email: email,
+      displayName: email.split('@')[0],
+      photoURL: `https://ui-avatars.com/api/?name=${email}`
+    };
+    setUser(mockUser);
+    localStorage.setItem('saix_user', JSON.stringify(mockUser));
+  };
+
+  const handleLogout = () => {
+    setUser(null);
+    localStorage.removeItem('saix_user');
+    setCurrentChatId(null);
+  };
 
   useEffect(() => {
     if (!user) return;
@@ -148,24 +167,51 @@ export default function App() {
   }
 
   if (!user) {
-    return <Login />;
+    return <Login onLogin={handleLogin} />;
   }
 
   return (
     <div className="flex h-screen bg-[#050505] text-white overflow-hidden">
       <Sidebar 
+        user={user}
+        onLogout={handleLogout}
         currentMode={currentMode}
         onModeChange={(mode) => {
           setCurrentMode(mode);
           setCurrentChatId(null);
+          setIsSidebarOpen(false);
         }}
         onNewChat={handleNewChat}
         chats={chats}
         currentChatId={currentChatId}
-        onSelectChat={(id) => setCurrentChatId(id)}
-        onUtilityClick={(type) => setUtilityType(type)}
+        onSelectChat={(id) => {
+          setCurrentChatId(id);
+          setIsSidebarOpen(false);
+        }}
+        onUtilityClick={(type) => {
+          setUtilityType(type);
+          setIsSidebarOpen(false);
+        }}
+        isOpen={isSidebarOpen}
+        onClose={() => setIsSidebarOpen(false)}
       />
-      <main className="flex-1 flex flex-col relative">
+      <main className="flex-1 flex flex-col relative overflow-hidden">
+        {/* Mobile Header */}
+        <header className="lg:hidden flex items-center justify-between p-4 border-b border-white/5 bg-[#0A0A0A]/80 backdrop-blur-md z-30">
+          <div className="flex items-center gap-2">
+            <div className="w-8 h-8 bg-white rounded-lg flex items-center justify-center">
+              <Zap className="w-5 h-5 text-black fill-black" />
+            </div>
+            <span className="font-bold text-white tracking-tight">SAI-X</span>
+          </div>
+          <button 
+            onClick={() => setIsSidebarOpen(true)}
+            className="p-2 text-white/60 hover:text-white"
+          >
+            <Menu className="w-6 h-6" />
+          </button>
+        </header>
+
         <ChatInterface 
           mode={currentMode}
           messages={messages}

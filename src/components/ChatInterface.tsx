@@ -74,7 +74,7 @@ export default function ChatInterface({ mode, messages, onSendMessage, loading }
                 </p>
               </div>
               
-              <div className="grid grid-cols-2 gap-3 w-full max-w-lg mt-8">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 w-full max-w-lg mt-8">
                 {[
                   "Explain quantum computing",
                   "Write a React component",
@@ -196,17 +196,29 @@ export default function ChatInterface({ mode, messages, onSendMessage, loading }
       {/* Side Panel for Specialized Modes */}
       {(mode === 'buildstudio' || mode === 'resumex') && (
         <div className={cn(
-          "h-full transition-all duration-300 relative",
-          showPanel ? "w-[400px]" : "w-0"
+          "h-full transition-all duration-300 relative z-40",
+          showPanel 
+            ? "fixed inset-0 lg:relative lg:w-[400px] xl:w-[500px]" 
+            : "w-0 overflow-hidden"
         )}>
+          {/* Mobile Close Button */}
+          {showPanel && (
+            <button 
+              onClick={() => setShowPanel(false)}
+              className="absolute top-4 right-4 w-10 h-10 bg-white/10 backdrop-blur-md border border-white/10 rounded-full flex items-center justify-center z-50 text-white lg:hidden"
+            >
+              <ChevronRight className="w-6 h-6 rotate-180" />
+            </button>
+          )}
+
           <button 
             onClick={() => setShowPanel(!showPanel)}
-            className="absolute top-1/2 -left-4 -translate-y-1/2 w-8 h-8 bg-[#0A0A0A] border border-white/10 rounded-full flex items-center justify-center z-20 text-white/40 hover:text-white transition-colors"
+            className="hidden lg:flex absolute top-1/2 -left-4 -translate-y-1/2 w-8 h-8 bg-[#0A0A0A] border border-white/10 rounded-full items-center justify-center z-20 text-white/40 hover:text-white transition-colors"
           >
             {showPanel ? <ChevronRight className="w-4 h-4" /> : <ChevronLeft className="w-4 h-4" />}
           </button>
           
-          <div className="w-full h-full overflow-hidden">
+          <div className="w-full h-full overflow-hidden bg-[#050505]">
             {mode === 'buildstudio' && <BuildStudio code={extractedCode} />}
             {mode === 'resumex' && <ResumeX />}
           </div>
